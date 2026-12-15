@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot generator="Robot 7.1"><suite name="CI Robot Suite"><test name="test_robot_login"><status status="PASS" /></test><test name="test_login_timeout"><status status="FAIL">TimeoutError: login request timed out; timestamp=2026-12-15T13:20:18Z session_id=4e91ad52-9b11-4eb7-b19a-c62a4dc1fa44</status></test><test name="test_robot_element_missing"><status status="FAIL">ElementNotFoundError: required checkout button was not present after 15 seconds</status></test></suite></robot>

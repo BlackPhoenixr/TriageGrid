@@ -54,6 +54,37 @@ def write_report(filename, failures):
     tree.write(REPORT_DIR / filename, encoding="utf-8", xml_declaration=True)
 
 
+def write_robot_report(filename):
+    """Write a Robot Framework output.xml report with passes and failures."""
+    robot = ElementTree.Element("robot", generator="Robot 7.1")
+    suite = ElementTree.SubElement(robot, "suite", name="CI Robot Suite")
+
+    for name, status, message in (
+        ("test_robot_login", "PASS", ""),
+        (
+            "test_login_timeout",
+            "FAIL",
+            "TimeoutError: login request timed out; "
+            "timestamp=2026-12-15T13:20:18Z "
+            "session_id=4e91ad52-9b11-4eb7-b19a-c62a4dc1fa44",
+        ),
+        (
+            "test_robot_element_missing",
+            "FAIL",
+            "ElementNotFoundError: required checkout button was not present "
+            "after 15 seconds",
+        ),
+    ):
+        testcase = ElementTree.SubElement(suite, "test", name=name)
+        status_element = ElementTree.SubElement(testcase, "status", status=status)
+        if message:
+            status_element.text = message
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    tree = ElementTree.ElementTree(robot)
+    tree.write(REPORT_DIR / filename, encoding="utf-8", xml_declaration=True)
+
+
 def main():
     write_report(
         "v1.0_chrome.xml",
@@ -138,7 +169,9 @@ def main():
         ],
     )
 
-    print(f"Generated JUnit reports in {REPORT_DIR}")
+    write_robot_report("v1.2_robot.xml")
+
+    print(f"Generated JUnit and Robot Framework reports in {REPORT_DIR}")
 
 
 if __name__ == "__main__":

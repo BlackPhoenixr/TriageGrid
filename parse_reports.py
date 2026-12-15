@@ -32,22 +32,56 @@ def normalize_error(message):
     return normalized.strip(" ,;.")
 
 
-def extract_failures(report_path):
-    """Yield (test name, version/environment, error message) for one report."""
-    version = report_path.stem
-    tree = ElementTree.parse(report_path)
-    root = tree.getroot()
+def local_tag(element):
+    """Return an XML tag without a namespace prefix."""
+    return element.tag.rsplit("}", 1)[-1]
 
-    for testcase in root.iter("testcase"):
-        failure = testcase.find("failure")
-        error = testcase.find("error")
-        outcome = failure if failure is not None else error
+
+def extract_robot_failures(root, version):
+    """Yield failures from a Robot Framework output.xml document."""
+    for test in root.iter():
+        if local_tag(test) != "test":
+            continue
+
+        for child in test:
+            if local_tag(child) != "status":
+                continue
+            if child.get("status") == "FAIL":
+                name = test.get("name", "<unnamed>")
+                message = (child.text or "").strip()
+                yield name, version, message
+            break
+
+
+def extract_junit_failures(root, version):
+    """Yield failures from JUnit testsuite or testsuites XML."""
+    for testcase in root.iter():
+        if local_tag(testcase) != "testcase":
+            continue
+
+        outcome = None
+        for child in testcase:
+            if local_tag(child) in ("failure", "error"):
+                outcome = child
+                break
         if outcome is None:
             continue
 
         text = (outcome.text or "").strip()
         message = text or outcome.get("message") or ""
         yield testcase.get("name", "<unnamed>"), version, message.strip()
+
+
+def extract_failures(report_path):
+    """Yield (test name, version/environment, error message) for one report."""
+    version = report_path.stem
+    tree = ElementTree.parse(report_path)
+    root = tree.getroot()
+
+    if local_tag(root) == "robot":
+        yield from extract_robot_failures(root, version)
+    else:
+        yield from extract_junit_failures(root, version)
 
 
 def build_matrix(report_dir):
