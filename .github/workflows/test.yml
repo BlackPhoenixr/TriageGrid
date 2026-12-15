@@ -1,0 +1,19 @@
+name: Test Failure Matrix Action
+
+on:
+  push:
+
+jobs:
+  test-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate sample reports
+        run: python generate_samples.py
+
+      - name: Run cross-version failure matrix
+        uses: ./
+        with:
+          reports-dir: sample_reports

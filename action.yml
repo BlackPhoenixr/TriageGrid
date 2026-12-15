@@ -1,0 +1,20 @@
+name: Cross-Version Failure Matrix
+description: Parse JUnit XML reports and print a cross-version failure matrix.
+
+inputs:
+  reports-dir:
+    description: Directory containing JUnit XML reports.
+    required: false
+    default: sample_reports
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Generate failure matrix
+      shell: bash
+      run: python "${{ github.action_path }}/parse_reports.py" "${{ inputs.reports-dir }}"
