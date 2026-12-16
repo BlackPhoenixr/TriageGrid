@@ -1,5 +1,5 @@
 name: 'TriageGrid - Cross-Version Failure Matrix'
-description: Parse JUnit XML and Robot Framework output.xml reports to generate a cross-version failure matrix in the GitHub Job Summary.
+description: Parse JUnit XML and Robot Framework output.xml reports to generate a cross-version failure matrix in the GitHub Job Summary and optionally comment on pull requests.
 branding:
   icon: 'table'
   color: 'red'
@@ -9,6 +9,10 @@ inputs:
     description: Directory containing JUnit XML reports.
     required: false
     default: sample_reports
+  comment-on-pr:
+    description: Post or update a pull request comment with the failure matrix.
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -19,5 +23,47 @@ runs:
         python-version: "3.11"
 
     - name: Generate failure matrix
+      id: generate
       shell: bash
       run: python "${{ github.action_path }}/parse_reports.py" "${{ inputs.reports-dir }}"
+
+    - name: Comment on pull request
+      if: inputs.comment-on-pr == 'true' && github.event_name == 'pull_request' && steps.generate.outputs.matrix_path != ''
+      uses: actions/github-script@v7
+      env:
+        MATRIX_PATH: ${{ steps.generate.outputs.matrix_path }}
+      with:
+        github-token: ${{ github.token }}
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- triagegrid-failure-matrix -->';
+          const matrix = fs.readFileSync(process.env.MATRIX_PATH, 'utf8');
+          const body = `${marker}\n## 🚨 Cross-Version Failure Matrix\n\n${matrix}`;
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner,
+            repo,
+            issue_number,
+          });
+          const existingComment = comments.find(
+            (comment) =>
+              comment.user?.login === 'github-actions[bot]' &&
+              comment.body?.includes(marker),
+          );
+
+          if (existingComment) {
+            await github.rest.issues.updateComment({
+              owner,
+              repo,
+              comment_id: existingComment.id,
+              body,
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body,
+            });
+          }

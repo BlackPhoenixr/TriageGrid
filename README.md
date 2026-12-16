@@ -34,6 +34,20 @@ Set `reports-dir` to the directory containing your XML reports; it defaults to `
 | Name | Required | Default | Description |
 |---|---|---|---|
 | `reports-dir` | No | `sample_reports` | Directory containing XML reports. |
+| `comment-on-pr` | No | `false` | Post or update a pull request comment with the failure matrix when triggered by a `pull_request` event. |
+
+To enable pull request comments, set `comment-on-pr: true` and grant the job's `GITHUB_TOKEN` the `pull-requests: write` permission:
+
+```yaml
+permissions:
+  pull-requests: write
+
+steps:
+  - uses: BlackPhoenixr/TriageGrid@v1.0.0
+    with:
+      reports-dir: test-results
+      comment-on-pr: true
+```
 
 ## Outputs
 

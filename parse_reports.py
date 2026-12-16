@@ -6,6 +6,7 @@ from io import StringIO
 import os
 from pathlib import Path
 import re
+import tempfile
 import xml.etree.ElementTree as ElementTree
 MAX_ERROR_LENGTH = 100
 
@@ -156,6 +157,30 @@ def append_to_step_summary(table):
             summary.write("\n")
 
 
+def write_matrix_output(table):
+    """Expose the matrix file path to later composite-action steps."""
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if not output_path:
+        return
+
+    runner_temp = os.environ.get("RUNNER_TEMP")
+    if not runner_temp:
+        raise RuntimeError("RUNNER_TEMP is required when writing a GitHub Actions output.")
+
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        dir=runner_temp,
+        prefix="triagegrid-",
+        suffix=".md",
+        delete=False,
+    ) as matrix_file:
+        matrix_file.write(table)
+
+    with open(output_path, "a", encoding="utf-8") as output:
+        output.write(f"matrix_path={matrix_file.name}\n")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Build a cross-version failure matrix from JUnit XML reports."
@@ -176,6 +201,7 @@ def main():
     groups = build_matrix(report_dir)
     table = print_markdown_table(groups)
     append_to_step_summary(table)
+    write_matrix_output(table)
 
 
 if __name__ == "__main__":
