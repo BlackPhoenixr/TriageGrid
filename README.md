@@ -40,3 +40,7 @@ Set `reports-dir` to the directory containing your XML reports; it defaults to `
 | Name | Description |
 |---|---|
 | None declared | The action appends the generated matrix to the GitHub Job Summary. |
+
+## License
+
+This project is licensed under the MIT License.
