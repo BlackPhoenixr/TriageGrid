@@ -1,5 +1,8 @@
-name: Cross-Version Failure Matrix
-description: Parse JUnit XML reports and print a cross-version failure matrix.
+name: 'TriageGrid - Cross-Version Failure Matrix'
+description: Parse JUnit XML and Robot Framework output.xml reports to generate a cross-version failure matrix in the GitHub Job Summary.
+branding:
+  icon: 'table'
+  color: 'red'
 
 inputs:
   reports-dir:
