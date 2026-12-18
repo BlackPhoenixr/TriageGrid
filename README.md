@@ -8,8 +8,6 @@
 **Problem:** failures are scattered across versions and test reports, making repeated root causes difficult to spot.  
 **Solution:** TriageGrid normalizes and groups failures by test and affected version, then publishes a compact matrix beside your pipeline results.
 
-> **[INSERT DEMO SCREENSHOT/GIF HERE]**
-
 ![TriageGrid sample failure matrix](docs/matrix.png)
 
 ## Supported Formats
