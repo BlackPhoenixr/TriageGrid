@@ -1,7 +1,7 @@
 # TriageGrid
 
-[![CI](https://img.shields.io/badge/CI-[CI_STATUS_PLACEHOLDER]-lightgrey)](../../actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-[RELEASE_STATUS_PLACEHOLDER]-lightgrey)](../../releases)
+[![CI](https://github.com/BlackPhoenixr/TriageGrid/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackPhoenixr/TriageGrid/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/BlackPhoenixr/TriageGrid)](LICENSE)
 
 **TriageGrid turns JUnit XML and Robot Framework reports into one cross-version failure matrix in your GitHub Job Summary.**
 
