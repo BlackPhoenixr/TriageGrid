@@ -30,7 +30,7 @@ def normalize_error(message):
 
     normalized = re.sub(r"(?<=[A-Za-z])=+", "=", normalized)
     normalized = re.sub(r"\s+", " ", normalized)
-    normalized = re.sub(r"\s+([,.;:)])", r"\1", normalized)
+    normalized = re.sub(r" ([,.;:)])", r"\1", normalized)
     return normalized.strip(" ,;.")
 
 
