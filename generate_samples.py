@@ -1,8 +1,7 @@
 """Generate realistic JUnit XML reports for the CI failure matrix demo."""
 
-from pathlib import Path
 import xml.etree.ElementTree as ElementTree
-
+from pathlib import Path
 
 REPORT_DIR = Path(__file__).resolve().parent / "sample_reports"
 

@@ -1,13 +1,14 @@
 """Parse JUnit XML reports and print a cross-version failure matrix."""
 
 import argparse
-from collections import defaultdict
-from io import StringIO
 import os
-from pathlib import Path
 import re
 import tempfile
 import xml.etree.ElementTree as ElementTree
+from collections import defaultdict
+from io import StringIO
+from pathlib import Path
+
 MAX_ERROR_LENGTH = 100
 
 
@@ -117,7 +118,9 @@ def render_markdown_table(groups):
         key=lambda item: (-len(item[1]), item[0][0].lower(), item[0][1].lower()),
     )
 
-    output.write("| Count | Test Name | Normalized Error (truncated to 100 chars) | Affected Versions |\n")
+    output.write(
+        "| Count | Test Name | Normalized Error (truncated to 100 chars) | Affected Versions |\n"
+    )
     output.write("|---:|---|---|---|\n")
 
     if not rows:
@@ -165,7 +168,9 @@ def write_matrix_output(table):
 
     runner_temp = os.environ.get("RUNNER_TEMP")
     if not runner_temp:
-        raise RuntimeError("RUNNER_TEMP is required when writing a GitHub Actions output.")
+        raise RuntimeError(
+            "RUNNER_TEMP is required when writing a GitHub Actions output."
+        )
 
     with tempfile.NamedTemporaryFile(
         mode="w",
